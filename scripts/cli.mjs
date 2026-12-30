@@ -22,7 +22,7 @@ const server = await createServer({
     port: 15432,
     fs: {
       strict: true,
-      deny: ["**/.env*", "**/.git/**", "**/PixelPen-main/**"],
+      deny: ["**/.env*", "**/.git/**", "**/*-main/**"],
     },
   },
 });
