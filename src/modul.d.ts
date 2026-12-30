@@ -1,2 +1,2 @@
-declare module 'gifenc'
-declare module 'upng-js'
+declare module "gifenc";
+declare module "upng-js";

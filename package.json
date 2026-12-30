@@ -1,1 +1,39 @@
-{"name":"pixelcraft","private":true,"version":"0.1.0","author":"Muhammad Arif Triyana","license":"UNLICENSED","type":"module","scripts":{"dev":"vite --port 1420 --strictPort","build":"tsc --noEmit && vite build","tauri":"tauri","test":"node --test tests/*.mjs"},"dependencies":{"@fontsource-variable/inter":"^5.3.2","@tauri-apps/api":"^2.13.0","@tauri-apps/plugin-dialog":"^2.9.0","@tauri-apps/plugin-fs":"^2.8.0","ag-psd":"^34.4.3","ase-parser":"^0.0.19","buffer":"^6.0.3","fflate":"^0.8.4","gifenc":"^1.0.3","gifuct-js":"^2.1.2","lucide-react":"^1.96.0","react":"^19.3.1","react-dom":"^19.3.1","upng-js":"^2.1.0"},"devDependencies":{"@tauri-apps/cli":"^2.13.1","@types/react":"^19.3.4","@types/react-dom":"^19.3.0","@vitejs/plugin-react":"^6.4.0","playwright":"^1.66.1","prettier":"^3.10.3","typescript":"^7.1.2","vite":"^8.4.6"}}
+{
+  "name": "pixelcraft",
+  "private": true,
+  "version": "0.1.0",
+  "author": "Muhammad Arif Triyana",
+  "license": "UNLICENSED",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 1420 --strictPort",
+    "build": "tsc --noEmit && vite build",
+    "tauri": "tauri",
+    "test": "node --experimental-strip-types --test tests/*.mjs",
+    "cli": "node scripts/cli.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/plugin-dialog": "^2.9.0",
+    "@tauri-apps/plugin-fs": "^2.8.0",
+    "ag-psd": "^34.4.3",
+    "fflate": "^0.8.4",
+    "gifenc": "^1.0.3",
+    "gifuct-js": "^2.1.2",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "upng-js": "^2.1.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}
