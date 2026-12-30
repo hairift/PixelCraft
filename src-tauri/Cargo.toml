@@ -1,0 +1,20 @@
+[package]
+name="pixelcraft"
+version="0.1.0"
+edition="2024"
+authors=["Muhammad Arif Triyana"]
+
+[build-dependencies]
+tauri-build="2"
+
+[dependencies]
+tauri="2"
+tauri-plugin-dialog="2"
+tauri-plugin-fs="2"
+serde_json="1"
+png="0.18"
+tempfile="3"
+
+[profile.release]
+opt-level=2
+codegen-units=32

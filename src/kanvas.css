@@ -1,0 +1,149 @@
+.pc-kanvas {
+  --rel: 84px;
+  width:100%;
+  height:100%;
+  min-height:0;
+  display:grid;
+  grid-template-columns:var(--rel) minmax(0,1fr);
+  grid-template-rows:44px minmax(0,1fr) 32px;
+  position:relative;
+  color:var(--text);
+  background:var(--panel);
+  font-size:12px;
+  user-select:none;
+  container-type:size;
+}
+.pc-kanvas button {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+  gap:6px;
+  min-width:28px;
+  height:28px;
+  padding:0 6px;
+  border-radius:6px;
+  color:inherit;
+  cursor:pointer;
+  white-space:nowrap;
+}
+.pc-kanvas button:hover {background:var(--hover);color:var(--text)}
+.pc-kanvas button[aria-pressed=true] {background:var(--accent);color:white}
+.pc-kanvas label {display:flex;align-items:center;gap:6px;white-space:nowrap}
+.pc-kanvas :is(input,select) {accent-color:var(--accent);font:inherit;color:var(--text)}
+.pc-kanvas :is(input[type=number],input:not([type]),select) {
+  background:var(--bg);
+  border:1px solid var(--line);
+  border-radius:5px;
+  padding:4px;
+  min-width:0;
+}
+.pc-kanvas input[type=number] {width:66px}
+.pc-kanvas input[type=range] {width:100px;cursor:pointer}
+.pc-alat {
+  grid-row:1/-1;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-content:start;
+  padding:9px 6px;
+  gap:4px;
+  border-right:1px solid var(--line);
+  overflow:auto;
+  scrollbar-width:thin;
+}
+.pc-alat > button,.pc-alat > div:not(.pc-tinta) button {
+  height:32px;
+  width:100%;
+  padding:0;
+  color:color-mix(in srgb,var(--text) 80%,var(--muted));
+}
+.pc-alat .pc-batas,.pc-alat .pc-batas + div {
+  border-top:1px solid var(--line);
+  margin-top:3px;
+  padding-top:7px;
+}
+.pc-tinta {grid-column:1/-1;position:relative;height:58px;border-top:1px solid var(--line);margin-top:4px}
+.pc-tinta label {position:absolute;left:6px;top:10px;width:30px;height:30px;border:2px solid var(--panel);border-radius:7px;box-shadow:0 0 0 1px var(--line);overflow:hidden;z-index:1}
+.pc-tinta label + label {left:21px;top:25px;z-index:0}
+.pc-tinta input {opacity:0;width:100%;height:100%;cursor:pointer}
+.pc-tinta button {position:absolute;right:-1px;top:5px;color:var(--muted)}
+.pc-opsi,.pc-status,.pc-seleksi,.pc-angka {
+  display:flex;align-items:center;gap:4px;
+  white-space:nowrap;
+}
+.pc-opsi {padding:0 12px;overflow:auto;scrollbar-width:thin;border-bottom:1px solid var(--line)}
+.pc-nama {font-weight:600;margin-right:6px}
+.pc-angka {border:1px solid var(--line);border-radius:6px;color:var(--muted);padding-right:1px}
+.pc-angka button {min-width:22px;height:24px;padding:3px}
+.pc-angka svg {width:13px}
+.pc-angka input[type=number] {appearance:textfield;width:24px;padding:0;border:0;background:none;text-align:right}
+.pc-angka input::-webkit-inner-spin-button {appearance:none}
+.pc-slider {margin:0 9px;max-width:13cqw}
+.pc-kata {width:100px;flex-shrink:0}
+.pc-spacer {flex:1}
+.pc-panggung {display:flex;position:relative;background:var(--bg);min-width:0;overflow:hidden}
+.pc-ruang,.pc-mini {
+  flex:1;
+  min-width:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+  overflow:hidden;
+  touch-action:none;
+  background-image:radial-gradient(circle,color-mix(in srgb,var(--muted) 14%,transparent) 1px,transparent 1px);
+  background-size:18px 18px;
+}
+.pc-kertas {
+  flex:none;position:relative;
+  background:repeating-conic-gradient(#b8c2ce 0 25%,#d4dce5 25% 50%) 0/20px 20px;
+  box-shadow:0 0 0 1px var(--line),0 8px 24px #0002;
+}
+.pc-kertas canvas,.pc-kisi,.pc-iso {position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.pc-mini {border-left:1px solid var(--line)}
+.pc-mini canvas {image-rendering:pixelated;width:82%;max-height:85%;object-fit:contain}
+.pc-kisi {background-image:linear-gradient(#20344e50 1px,transparent 1px),linear-gradient(90deg,#20344e50 1px,transparent 1px)}
+.pc-iso {background-image:linear-gradient(26.565deg,transparent calc(50% - 1px),#20344e66 50%,transparent calc(50% + 1px)),linear-gradient(-26.565deg,transparent calc(50% - 1px),#20344e66 50%,transparent calc(50% + 1px))}
+.pc-x,.pc-y {position:absolute;border:0 dashed #48f1ff}
+.pc-x {height:100%;left:50%;border-left-width:1px}
+.pc-y {width:100%;top:50%;border-top-width:1px}
+.pc-kursor {position:absolute;outline:1px solid white;box-shadow:0 0 0 2px #0008;pointer-events:none}
+.pc-status {border-top:1px solid var(--line);padding:0 12px;color:var(--muted);font-variant-numeric:tabular-nums;font-size:11px;gap:6px}
+.pc-status button {height:24px}
+.pc-status svg {width:14px}
+.pc-koor {margin-left:14px;white-space:pre}
+.pc-popup,.pc-pesan,.pc-seleksi,.pc-lup {
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:9px;
+  position:absolute;
+  box-shadow:0 6px 20px #0003;
+  padding:5px;
+  z-index:5;
+}
+.pc-popup {left:calc(var(--rel) + 10px);top:42px;display:grid;gap:12px;width:265px;max-width:calc(100% - var(--rel) - 15px);padding:12px;max-height:calc(100% - 45px);overflow:auto}
+.pc-popup>div,.pc-popup label:has(select,input:not([type=checkbox])) {display:flex;align-items:center;justify-content:space-between}
+.pc-pesan,.pc-seleksi {left:50%;transform:translateX(-50%);bottom:12px}
+.pc-seleksi {max-width:96%;overflow:auto;scrollbar-width:thin}
+.pc-seleksi span {padding:0 6px;color:var(--muted)}
+.pc-pesan {padding:10px;top:8px;bottom:auto;pointer-events:none}
+.pc-lup {display:grid;grid-template-columns:repeat(7,12px);right:12px;top:12px;pointer-events:none}
+.pc-lup i {height:12px}
+.pc-lup i:nth-child(25) {outline:1px solid white;box-shadow:0 0 0 2px black;z-index:1}
+.pc-lup span {grid-column:1/-1;text-align:center;margin-top:5px}
+@container (height < 510px) {
+  .pc-alat {gap:2px;padding-top:5px}
+  .pc-alat > button,.pc-alat > div:not(.pc-tinta) button {height:28px}
+  .pc-alat .pc-batas,.pc-alat .pc-batas + div {margin-top:1px;padding-top:2px}
+}
+@container (width < 700px) {
+  .pc-opsi {padding:0 4px;gap:2px}
+  .pc-opsi .pc-slider,.pc-koor {display:none}
+}
+@media(max-width:720px){
+  .pc-kanvas {--rel:46px}
+  .pc-alat {grid-template-columns:1fr}
+  .pc-alat .pc-batas + div {border-top:0;margin-top:0;padding-top:0}
+  .pc-tinta {display:none}
+  .pc-status {padding:0 3px;gap:1px}
+}

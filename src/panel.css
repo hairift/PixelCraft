@@ -1,0 +1,74 @@
+.insp-panel{background:var(--panel);color:var(--text);font-size:12px;font-variant-numeric:tabular-nums;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.insp-panel *{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.insp-inspektur,.insp-lini{width:100%;height:100%;display:flex;flex-direction:column;overflow:auto}
+.insp-inspektur{border-left:1px solid var(--line)}
+.insp-panel button{border-radius:6px;cursor:pointer;display:flex;align-items:center;gap:6px;justify-content:center;color:var(--text);font:inherit;padding:0}
+.insp-panel button:disabled{cursor:default;opacity:.4}
+.insp-panel button:hover:not(:disabled){background-color:var(--hover)}
+.insp-panel .insp-aksi{width:27px;height:27px;flex-shrink:0;color:var(--muted)}
+.insp-panel .insp-aksi:hover{color:var(--text)}
+.insp-panel .insp-aksi[aria-pressed=true]{background-color:var(--accent);color:white}
+.insp-baris{display:flex;align-items:center;gap:5px;min-height:29px}
+.insp-baris>b{flex:1;font-size:13px;font-weight:620;margin-left:3px;letter-spacing:-.2px}
+.insp-panel small{color:var(--muted);font-size:11px}
+.insp-panel :is(input,select){min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;padding:5px 7px;border-radius:6px;accent-color:var(--accent)}
+.insp-panel select{flex:1;cursor:pointer}
+.insp-panel input[type=range]{padding:0;height:5px;flex:1;cursor:pointer}
+.insp-baris output{min-width:35px;text-align:right;font-size:11px}
+.insp-warna{padding:10px 14px 13px;display:flex;flex-direction:column;gap:9px;flex:none;border-bottom:1px solid var(--line)}
+.insp-kode input{flex:1;margin:0 4px;font:12px monospace;letter-spacing:.7px;text-align:center}
+.insp-panel .insp-tumpuk{position:relative;width:44px;height:36px}
+.insp-tumpuk span{position:absolute;bottom:0;right:1px;width:28px;height:26px;border-radius:6px;box-shadow:inset 0 0 0 1px #ffffff55,0 0 0 2px var(--panel)}
+.insp-tumpuk span+span{left:0;top:0}
+.insp-sv,.insp-rona{position:relative;cursor:crosshair;touch-action:none;border-radius:5px}
+.insp-sv{height:clamp(68px,11.5vh,130px);background-image:linear-gradient(transparent,#000),linear-gradient(90deg,#fff,transparent)}
+.insp-rona{height:11px;background:linear-gradient(90deg,red,#ff0,#0f0,#0ff,#00f,#f0f,red);margin:2px 0 3px}
+.insp-warna i{position:absolute;width:14px;height:14px;border:2px solid white;border-radius:50%;box-shadow:0 0 0 1px #0007,0 1px 5px #0007;transform:translate(-50%,-50%);pointer-events:none}
+.insp-rona i{height:16px;width:8px;border-radius:3px}
+.insp-swatches{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;padding:3px;margin:-3px;max-height:clamp(88px,15vh,146px);overflow:auto}
+.insp-swatches button{aspect-ratio:1.08;border-radius:4px;box-shadow:inset 0 0 0 1px #858b952a}
+.insp-swatches button:hover{transform:scale(1.09)}
+.insp-swatches button[aria-pressed=true]{outline:2px solid var(--text);outline-offset:1px}
+.insp-lapis{display:flex;flex-direction:column;gap:9px;padding:10px 14px 0;min-height:190px;flex:1}
+.insp-lapis select{text-transform:capitalize;flex:1.4}
+.insp-daftar{overflow:auto;flex:1;margin:0 -6px}
+.insp-item{display:flex;align-items:center;padding:4px;gap:4px;border:1px solid transparent;border-radius:7px;margin-bottom:3px}
+.insp-item .insp-nama{min-width:0;flex:1;justify-content:flex-start;font-weight:500;text-align:left;gap:10px}
+.insp-nama span{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.insp-panel canvas{image-rendering:pixelated;object-fit:contain;background:repeating-conic-gradient(#9098aa25 0 25%,transparent 0 50%) 0 0/10px 10px;border-radius:3px}
+.insp-nama canvas{width:36px;height:32px;flex:none}
+.insp-item:hover{background:var(--hover)}
+.insp-item.insp-pilih,.insp-panel .insp-sel.insp-sekarang{background:color-mix(in srgb,var(--accent) 19%,var(--panel));border-color:color-mix(in srgb,var(--accent) 66%,var(--panel))}
+.insp-pilih .insp-aksi{color:var(--text)}
+.insp-kaki{border-top:1px solid var(--line);padding:6px 0}
+.insp-kaki button:last-child{margin-left:auto;padding:6px 8px;color:var(--muted)}
+.insp-lini{border-top:1px solid var(--line);container-type:inline-size}
+.insp-kontrol{padding:7px 14px;flex:none;gap:4px;overflow-x:auto}
+.insp-kontrol b{flex:none;margin:0 12px 0 1px}
+.insp-kontrol i{flex:1}
+.insp-kontrol .insp-fps{font-size:11px;background:var(--bg);border:1px solid var(--line);padding:5px 9px;white-space:nowrap;margin:0 5px}
+.insp-strip{display:flex;gap:8px;overflow:auto;padding:3px 15px 12px;align-items:flex-start;flex:1}
+.insp-panel .insp-sel,.insp-panel .insp-tambah{flex:none;border:1px solid var(--line);background:var(--bg);height:94px;width:80px;flex-direction:column;gap:3px;border-radius:7px}
+.insp-panel .insp-tambah{border-style:dashed;color:var(--muted);width:56px}
+.insp-sel canvas{width:66px;height:47px}
+.insp-sel span,.insp-sel small{font-size:10px}
+.insp-sel span{font-weight:660}
+.insp-panel .insp-sel.insp-sekarang{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.insp-sekarang small{color:var(--text)}
+.insp-panel .insp-rentang{border-color:var(--accent)}
+.insp-matriks>div{display:flex;align-items:center;gap:4px;margin-bottom:3px}
+.insp-matriks strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;width:96px;position:sticky;left:0;background:var(--panel)}
+.insp-matriks small,.insp-matriks .insp-sel{width:48px;text-align:center}
+.insp-matriks .insp-sel{height:34px}
+.insp-matriks canvas{width:42px;height:28px}
+.insp-kotak{padding:0;border:1px solid var(--line);border-radius:12px;width:min(368px,94vw);margin:auto;box-shadow:0 18px 60px #00102544}
+.insp-kotak::backdrop{background:#020a1c80}
+.insp-kotak>div,.insp-kotak form{display:flex;flex-direction:column;gap:13px}
+.insp-kotak>div{padding:18px}
+.insp-kotak label{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.insp-kotak button:not(.insp-aksi){background:var(--bg);padding:9px 12px;border:1px solid var(--line)}
+.insp-kotak input[type=color]{padding:0}
+.insp-kotak output{width:32px}
+.insp-sampel{text-align:center;padding:10px;border-radius:6px;color:white;text-shadow:0 1px 4px black;font-weight:bold}
+@container (max-width:590px){.insp-kontrol b{display:none}.insp-kontrol{padding:6px;gap:1px}}
+@media(max-height:720px){.insp-swatches{max-height:86px;gap:4px}.insp-warna{gap:7px}.insp-sv{height:62px}.insp-swatches button{aspect-ratio:1.15}}
