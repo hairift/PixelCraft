@@ -306,6 +306,11 @@
   color: var(--muted);
   width: 56px;
 }
+@media (max-width: 1100px) {
+  .insp-panel .insp-sel {
+    width: 72px;
+  }
+}
 .insp-sel canvas {
   width: 66px;
   height: 47px;

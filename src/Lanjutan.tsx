@@ -5,6 +5,7 @@ import { bahan, potongAtlas, ubin } from "./lab";
 import { biner, unduh, ekspor } from "./berkas";
 import { strToU8, zipSync } from "fflate";
 import "./lab.css";
+import { lintasan, periksaKaki } from "./gerak";
 
 type Anotasi = {
   jenis: string;
@@ -29,6 +30,7 @@ export function Lanjutan(s: Studio) {
 function Lab({
   p,
   f,
+  l,
   t,
   ubah,
   setF,
@@ -64,6 +66,12 @@ function Lab({
     [akhir, sampai] = useState(p.durasi.length);
   const [format, keluaran] = useState("gif"),
     [arah, urut] = useState("→");
+  const [dx, geserX] = useState(8),
+    [dy, geserY] = useState(0);
+  const [busur, tekuk] = useState(0),
+    [susulan, ayun] = useState(0);
+  const [jejak, beriJejak] = useState(false),
+    [laju, melaju] = useState(0);
   const layar = useRef<HTMLCanvasElement>(null),
     dialog = useRef<HTMLDialogElement>(null);
   const busana = (p.meta?.busana || {}) as Busana;
@@ -84,6 +92,7 @@ function Lab({
     t("Kostum", "Outfits"),
     t("Pustaka", "Library"),
     t("Klip", "Clips"),
+    t("Gerak", "Motion"),
   ];
   useEffect(() => {
     dialog.current?.showModal();
@@ -469,7 +478,7 @@ function Lab({
               ))}
             </>
           )}
-          {tab === 6 && (
+          {(tab === 6 || tab === 7) && (
             <>
               <input
                 type="number"
@@ -484,37 +493,149 @@ function Lab({
                 value={akhir}
                 onChange={(e) => sampai(+e.target.value)}
               />
-              <select value={arah} onChange={(e) => urut(e.target.value)}>
-                {["→", "←", "↔"].map((a) => (
-                  <option key={a}>{a}</option>
-                ))}
-              </select>
-              <select value={format} onChange={(e) => keluaran(e.target.value)}>
-                {["gif", "apng", "webp", "sheet"].map((a) => (
-                  <option key={a}>{a}</option>
-                ))}
-              </select>
-              <button
-                disabled={awal < 1 || akhir > p.durasi.length || akhir < awal}
-                onClick={() =>
-                  jalankan(async () => {
-                    const q = structuredClone(p);
-                    let urutan = p.durasi
-                      .map((_, i) => i)
-                      .slice(awal - 1, akhir);
-                    if (arah === "←") urutan.reverse();
-                    if (arah === "↔")
-                      urutan = urutan.concat(urutan.slice(1, -1).reverse());
-                    q.durasi = urutan.map((i) => p.durasi[i]);
-                    q.lapis.forEach(
-                      (l) => (l.sel = urutan.map((i) => l.sel[i])),
-                    );
-                    await ekspor(q, 0, format);
-                  })
-                }
-              >
-                {t("Ekspor klip", "Export clip")}
-              </button>
+              {tab === 7 ? (
+                <>
+                  <p>
+                    {p.lapis[l].nama} ·{" "}
+                    {t(
+                      "Gambar awal akan menggantikan sel berikutnya dalam rentang ini.",
+                      "The starting image replaces subsequent cells in this range.",
+                    )}
+                  </p>
+                  <label>
+                    ΔX
+                    <input
+                      type="number"
+                      value={dx}
+                      onChange={(e) => geserX(+e.target.value)}
+                    />
+                  </label>
+                  <label>
+                    ΔY
+                    <input
+                      type="number"
+                      value={dy}
+                      onChange={(e) => geserY(+e.target.value)}
+                    />
+                  </label>
+                  <label>
+                    {t("Busur", "Arc")}
+                    <input
+                      type="number"
+                      value={busur}
+                      onChange={(e) => tekuk(+e.target.value)}
+                    />
+                  </label>
+                  <label>
+                    {t("Ayunan", "Sway")}
+                    <input
+                      type="number"
+                      value={susulan}
+                      onChange={(e) => ayun(+e.target.value)}
+                    />
+                  </label>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={jejak}
+                      onChange={(e) => beriJejak(e.target.checked)}
+                    />
+                    {t("Jejak", "Trail")}
+                  </label>
+                  <button
+                    disabled={
+                      p.lapis[l].kunci ||
+                      awal < 1 ||
+                      akhir > p.durasi.length ||
+                      akhir <= awal ||
+                      !Number.isInteger(awal) ||
+                      !Number.isInteger(akhir)
+                    }
+                    onClick={() => {
+                      ubah((q) =>
+                        lintasan(
+                          q,
+                          l,
+                          awal - 1,
+                          akhir - 1,
+                          { x: dx, y: dy },
+                          busur,
+                          susulan,
+                          jejak,
+                        ),
+                      );
+                      setF(akhir - 1);
+                      tutup();
+                    }}
+                  >
+                    {t("Terapkan lintasan", "Apply path")}
+                  </button>
+                  <p>
+                    {t(
+                      "Ukur selip kaki pada Socket bernama sama di dua bingkai berurutan.",
+                      "Measure foot slip across consecutive frames using the same Socket name.",
+                    )}
+                  </p>
+                  <input
+                    value={tanda.nama}
+                    onChange={(e) => atur({ ...tanda, nama: e.target.value })}
+                  />
+                  <label>
+                    px/s
+                    <input
+                      type="number"
+                      value={laju}
+                      onChange={(e) => melaju(+e.target.value)}
+                    />
+                  </label>
+                  {periksaKaki(p, tanda.nama, awal - 1, akhir - 1, laju).map(
+                    (a) => (
+                      <button key={a.f} onClick={() => setF(a.f)}>
+                        #{a.f + 1} · {a.jarak.toFixed(2)} px
+                      </button>
+                    ),
+                  )}
+                </>
+              ) : (
+                <>
+                  <select value={arah} onChange={(e) => urut(e.target.value)}>
+                    {["→", "←", "↔"].map((a) => (
+                      <option key={a}>{a}</option>
+                    ))}
+                  </select>
+                  <select
+                    value={format}
+                    onChange={(e) => keluaran(e.target.value)}
+                  >
+                    {["gif", "apng", "webp", "sheet"].map((a) => (
+                      <option key={a}>{a}</option>
+                    ))}
+                  </select>
+                  <button
+                    disabled={
+                      awal < 1 || akhir > p.durasi.length || akhir < awal
+                    }
+                    onClick={() =>
+                      jalankan(async () => {
+                        const q = structuredClone(p);
+                        let urutan = p.durasi
+                          .map((_, i) => i)
+                          .slice(awal - 1, akhir);
+                        if (arah === "←") urutan.reverse();
+                        if (arah === "↔")
+                          urutan = urutan.concat(urutan.slice(1, -1).reverse());
+                        q.durasi = urutan.map((i) => p.durasi[i]);
+                        q.lapis.forEach(
+                          (l) => (l.sel = urutan.map((i) => l.sel[i])),
+                        );
+                        await ekspor(q, 0, format);
+                      })
+                    }
+                  >
+                    {t("Ekspor klip", "Export clip")}
+                  </button>
+                </>
+              )}
             </>
           )}
           <p role="status">{pesan}</p>

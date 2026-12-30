@@ -720,6 +720,13 @@ export function Inspektur(studio: Studio) {
 
 // Perbarui tag bersama susunan bingkai. Indeks awal dan akhir inklusif.
 function sisip(q: Proyek, f: number, jenis: string, durasi: number) {
+  if (q.meta) {
+    for (let i = q.durasi.length - 1; i > f; i--) {
+      q.meta["tanda" + (i + 1)] = q.meta["tanda" + i];
+    }
+    q.meta["tanda" + (f + 1)] =
+      jenis === "baru" ? [] : structuredClone(q.meta["tanda" + f]);
+  }
   q.durasi.splice(f + 1, 0, durasi);
   for (const a of q.lapis) {
     const asal = a.sel[f];
@@ -735,6 +742,12 @@ function sisip(q: Proyek, f: number, jenis: string, durasi: number) {
   }
 }
 function hapus(q: Proyek, f: number) {
+  if (q.meta) {
+    for (let i = f; i < q.durasi.length - 1; i++) {
+      q.meta["tanda" + i] = q.meta["tanda" + (i + 1)];
+    }
+    delete q.meta["tanda" + (q.durasi.length - 1)];
+  }
   q.durasi.splice(f, 1);
   for (const a of q.lapis) a.sel.splice(f, 1);
   q.tag = q.tag?.filter((tag) => !(tag.mulai === f && tag.akhir === f));

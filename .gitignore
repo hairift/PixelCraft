@@ -5,3 +5,7 @@ src-tauri/target/
 src-tauri/gen/
 *.log
 .env*
+paket/
+/verifikasi.cmd
+/paket.cmd
+/kirim.cmd
