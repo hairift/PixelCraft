@@ -1,3 +1,4 @@
+import { paletAktif } from "./palet";
 import type { Proyek, Lapis } from "./model";
 
 export const hiu = new Image();
@@ -107,7 +108,18 @@ export function gambar(p: Proyek, f: number) {
   const { w, h } = p,
     c = kanvas(w, h),
     d = kanvas(w, h);
-  for (const l of p.lapis) {
+  const warnaAktif = paletAktif(p);
+  const urutan = p.meta?.["urutan" + f];
+  const susunan = Array.isArray(urutan)
+    ? new Map(urutan.map((id, i) => [id, i]))
+    : null;
+  const lapis = susunan
+    ? [...p.lapis].sort(
+        (a, b) =>
+          (susunan.get(a.id) ?? Infinity) - (susunan.get(b.id) ?? Infinity),
+      )
+    : p.lapis;
+  for (const l of lapis) {
     const s = l.sel[f];
     if (!l.terlihat || !s) continue;
     const im = d.createImageData(w, h);
@@ -123,6 +135,7 @@ export function gambar(p: Proyek, f: number) {
       )
         v = l.garis;
       if (!v) continue;
+      v = warnaAktif(v);
       const n = parseInt(v.slice(1, 7), 16);
       im.data[i * 4] = n >> 16;
       im.data[i * 4 + 1] = (n >> 8) & 255;

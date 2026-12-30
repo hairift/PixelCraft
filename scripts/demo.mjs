@@ -11,7 +11,7 @@ try {
     recordVideo: { dir: "paket/rekaman", size: ukuran },
   });
   page.setDefaultTimeout(240000);
-  await page.goto(pathToFileURL("paket/PixelCraft-0.1.0.html").href);
+  await page.goto(pathToFileURL("paket/PixelCraft-0.2.0.html").href);
   await page.locator(".pc-kertas").waitFor();
   await page.locator("button:has(.lucide-play)").first().click();
   await page.waitForTimeout(1800);

@@ -1,8 +1,8 @@
-# Panduan PixelCraft 0.1
+# Panduan PixelCraft 0.2
 
 ## Instalasi
 
-Unduh berkas yang sesuai dari [halaman rilis](https://github.com/hairift/PixelCraft/releases/tag/v0.1.0). Windows menggunakan pemasang NSIS. Pada macOS, buka DMG dan salin aplikasi ke Applications. Paket pratinjau belum ditandatangani atau dinotarisasi. Bila perangkat membatasi aplikasi tanpa tanda tangan, gunakan edisi HTML di peramban Chromium modern. Simpan HTML dan buka secara lokal. Semua aset antarmuka sudah tertanam.
+Unduh berkas yang sesuai dari [halaman rilis](https://github.com/hairift/PixelCraft/releases/tag/v0.2.0). Windows menggunakan pemasang NSIS. Pada macOS, buka DMG dan salin aplikasi ke Applications. Paket desktop belum ditandatangani atau dinotarisasi. Bila perangkat membatasi aplikasi tanpa tanda tangan, gunakan edisi HTML di peramban Chromium modern. Simpan HTML dan buka secara lokal. Semua aset antarmuka sudah tertanam.
 
 ## Proyek pertama
 
@@ -14,7 +14,7 @@ Unduh berkas yang sesuai dari [halaman rilis](https://github.com/hairift/PixelCr
 
 ## Animasi
 
-Atur FPS bawaan untuk bingkai baru. Durasi bingkai yang sudah ada dapat berbeda. Sel yang ditautkan berbagi isi. Duplikasikan jika perubahan harus berlaku pada satu bingkai saja. Pilih mode matriks untuk memeriksa perpotongan lapisan dan waktu. Audio hanya tersedia selama sesi.
+Atur FPS bawaan untuk bingkai baru. Durasi bingkai yang sudah ada dapat berbeda. Sel yang ditautkan berbagi isi. Duplikasikan jika perubahan harus berlaku pada satu bingkai saja. Pilih mode matriks untuk memeriksa perpotongan lapisan dan waktu. Simpan audio beserta volume dan offset di PCraft melalui **Audio dan sel**. Lihat [panduan audio dan varian warna](OTOMASI.md).
 
 Di **Edit → Alat lanjutan → Gerak**, tentukan rentang 1 sampai 8 dan ubah ΔX menjadi 5. Gambar dari sel awal pada lapisan aktif akan mengisi sisa rentang. Piksel yang keluar kanvas dipotong. Gunakan **Ctrl Z** untuk membatalkan. Untuk menghitung selip, buat Socket dengan nama identik pada bingkai kontak berurutan melalui Penanda. Masukkan kecepatan mendatar dalam piksel per detik. Nilai nol pada hasil berarti posisi kaki relatif terhadap tanah tetap.
 
@@ -36,7 +36,8 @@ Di **Klip**, pilih arah maju, mundur, atau bolak-balik. Ekspor klip tidak mengub
 | PCraft dan JSON proyek | Menyimpan piksel RGBA, lapisan, tautan, palet, durasi, tag dan metadata |
 | PNG, JPG, WebP | Impor gambar diam. WebP animasi dibaca sebagai gambar pertama |
 | GIF | Impor multibingkai dan ekspor dengan kuantisasi warna serta transparansi biner |
-| ASE dan Aseprite | Pembaca RGBA 32 bit untuk sel mentah, terkompresi dan tertaut. Efek, hierarki dan posisi sel tertaut bisa berbeda |
+| ASE dan Aseprite | Warna terindeks 8 bit, abu-abu 16 bit, RGBA 32 bit, sel mentah, terkompresi dan tertaut, tag serta palet. Ubin tertanam dirasterkan. Sematkan tileset eksternal lebih dulu. Grup bertingkat dan efek khusus bisa berubah |
+| PXP v1 dan v2 | Buka dan ekspor lapisan, sel, tag, palet, ubin, penanda dan kanal material. Batas 1024 × 1024, 64 lapisan, 512 bingkai dan 33.554.432 piksel gabungan. Gunakan PCraft untuk menyimpan semua data khusus studio. Aplikasi lain dapat mengabaikan ekstensi seperti profil lokal dan audio |
 | PSD | Lapisan raster tingkat atas atau hasil gabungan. Ratakan grup atau efek rumit lebih dulu |
 | APNG dan WebP | Ekspor animasi. WebP menggunakan enkoder peramban |
 | SVG | Pembungkus PNG, tanpa konversi kurva |
@@ -55,9 +56,15 @@ npm run cli -- gif hasil hiu.pcraft ombak.pcraft
 
 Nama yang sudah ada tidak ditimpa. Status keluar bukan nol menandakan ada berkas gagal. Pilihan lain meliputi png, apng, webp, zip, svg dan sheet.
 
-## Pemutar atlas
+## Menyiapkan aset permainan
 
-Ekspor ZIP dan ekstrak dua berkas atlas. Pada Godot 4, pasang [skrip](../plugins/Godot/PemutarPixelCraft.gd) ke AnimatedSprite2D dan isi tekstur serta data JSON. Pada Unity, tambahkan [komponen](../plugins/Unity/PemutarPixelCraft.cs) ke objek SpriteRenderer. Gunakan filter Point, tanpa kompresi atau perubahan ukuran. Tetapkan tekstur dan TextAsset JSON. Pemutar mengulang seluruh urutan. Penanda, kostum dan tag belum dijalankan otomatis. Uji di proyek terpisah karena kedua integrasi belum diverifikasi di mesin.
+Gunakan **Edit** untuk membuka [material dan cahaya](MATERIAL.md), [peta ubin, rig dan sinkronisasi](PETA-RIG.md), atau [makro dan agen](OTOMASI.md). Panel Cahaya di Lab tetap tersedia untuk pemeriksaan cepat.
+
+1. Tambahkan tag untuk setiap gerakan. Gunakan **Rig dan penanda** untuk menempatkan Pivot, Socket, Hitbox, Hurtbox dan Event.
+2. Pilih **Ekspor → godot** atau **unity**. Ekstrak ZIP ke folder tersendiri. Untuk pembaruan berulang, gunakan profil dengan format mesin yang sama.
+3. Di Godot 4, buka PixelCraft.tscn setelah impor tekstur. Simpan skrip, atlas dan JSON dalam satu direktori. Untuk peta, gunakan peta.tscn dari paket peta.
+4. Di Unity, ekstrak ke subfolder Assets. Biarkan folder Editor, pixelcraft.txt dan tekstur di tempatnya. Setelah kompilasi dan impor, seret PixelCraft.prefab ke adegan. Paket menyertakan komponen pemutar, potongan sprite dan pembuatan klip. Simpan perubahan manual di luar folder hasil.
+5. Jalankan animasi di adegan uji. Periksa arah normal, pencahayaan dan ukuran piksel sesuai pipeline grafis tujuan. Lihat [uji mesin](UJI.md) dan [opsi atlas](CLI.md).
 
 ## Pintasan
 
@@ -66,6 +73,7 @@ Ekspor ZIP dan ekstrak dua berkas atlas. Pada Godot 4, pasang [skrip](../plugins
 | Ctrl N / Ctrl O | Buat atau impor |
 | Ctrl S / Ctrl E | Simpan atau ekspor |
 | Ctrl Z / Ctrl Y | Urungkan atau ulangi |
+| Ctrl Shift M / Ctrl Shift E | Makro dan agen / sinkronisasi manual |
 | Ctrl K | Pencarian perintah |
 | F1 | Bantuan, tur dan kustomisasi |
 | F4 | Mode fokus |

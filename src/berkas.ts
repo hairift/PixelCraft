@@ -1,7 +1,12 @@
+import { bacaPeta } from "./dataPeta";
+import { paketPeta } from "./arsipPeta";
+import { paketRig } from "./arsipRig";
+import { ase } from "./ase";
 import type { Proyek } from "./model";
 import { baca, baru, serial, lapisan, gambar, kanvas, piksel } from "./inti";
-import { zipSync, strToU8, unzlibSync } from "fflate";
-import { isTauri } from "@tauri-apps/api/core";
+import { zipSync, unzipSync, strToU8 } from "fflate";
+import { bukaPxp, tulisPxp } from "./pxp";
+import { isTauri, invoke } from "@tauri-apps/api/core";
 
 export async function unduh(nama: string, data: Uint8Array) {
   if (isTauri()) {
@@ -9,7 +14,6 @@ export async function unduh(nama: string, data: Uint8Array) {
     const tujuan = await save({ defaultPath: nama });
     if (!tujuan) throw Error("Dibatalkan / Cancelled");
     if (nama.endsWith(".pcraft")) {
-      const { invoke } = await import("@tauri-apps/api/core");
       await invoke("tulis_proyek", {
         tujuan,
         isi: new TextDecoder().decode(data),
@@ -39,6 +43,7 @@ export async function buka(file: File) {
   if (file.size > 128 * 1024 * 1024) throw Error("Batas 128 MiB");
   if (/\.(pcraft|json)$/i.test(file.name)) return baca(await file.text());
   const data = await file.arrayBuffer();
+  if (/\.pxp$/i.test(file.name)) return bukaPxp(new Uint8Array(data));
   if (/\.ase(prite)?$/i.test(file.name)) return ase(data, nama);
   if (/\.psd$/i.test(file.name)) {
     const { readPsd } = await import("ag-psd");
@@ -94,72 +99,6 @@ export async function buka(file: File) {
   return p;
 }
 
-// Baca potongan lapisan, sel mentah, terkompresi dan tertaut Aseprite RGBA.
-function ase(data: ArrayBuffer, nama: string) {
-  const v = new DataView(data),
-    u = (i: number) => v.getUint16(i, true),
-    besar = (i: number) => v.getUint32(i, true);
-  if (u(4) !== 0xa5e0 || u(12) !== 32) throw Error("Aseprite RGBA 32-bit");
-  const n = u(6),
-    w = u(8),
-    h = u(10);
-  cek(w, h, n);
-  const p = baru(nama, w, h);
-  p.lapis = [];
-  p.durasi = [];
-  let a = 128;
-  for (let f = 0; f < n; f++) {
-    const ujung = a + besar(a);
-    if (u(a + 4) !== 0xf1fa || ujung > data.byteLength) throw Error("ASE");
-    p.durasi.push(u(a + 8) || 100);
-    let b = a + 16;
-    while (b < ujung) {
-      const akhir = b + besar(b),
-        jenis = u(b + 4),
-        i = b + 6;
-      if (akhir > ujung || akhir <= i) throw Error("ASE");
-      if (jenis === 0x2004) {
-        cek(w, h, n * (p.lapis.length + 1));
-        const l = lapisan(
-          new TextDecoder().decode(new Uint8Array(data, i + 18, u(i + 16))),
-          w,
-          h,
-          n,
-        );
-        l.terlihat = !!(u(i) & 1);
-        l.opasitas = v.getUint8(i + 12) / 255;
-        p.lapis.push(l);
-      } else if (jenis === 0x2005) {
-        const l = p.lapis[u(i)],
-          x = v.getInt16(i + 2, true),
-          y = v.getInt16(i + 4, true),
-          tipe = u(i + 7);
-        if (tipe === 1 && u(i + 16) < f) l.sel[f] = l.sel[u(i + 16)];
-        if (tipe === 0 || tipe === 2) {
-          const cw = u(i + 16),
-            ch = u(i + 18);
-          cek(cw, ch, 1);
-          const mentah = new Uint8Array(data, i + 20, akhir - i - 20);
-          const s = piksel(
-            tipe === 2
-              ? unzlibSync(mentah, { out: new Uint8Array(cw * ch * 4) })
-              : mentah,
-          );
-          s.forEach((nilai, j) => {
-            const kol = x + (j % cw),
-              bar = y + Math.floor(j / cw);
-            if (kol >= 0 && kol < w && bar >= 0 && bar < h)
-              l.sel[f][bar * w + kol] = nilai;
-          });
-        }
-      }
-      b = akhir;
-    }
-    a = ujung;
-  }
-  if (!p.lapis.length) throw Error("ASE");
-  return p;
-}
 export async function biner(c: HTMLCanvasElement, tipe = "image/png") {
   const blob = await new Promise<Blob | null>((ok) => c.toBlob(ok, tipe, 1));
   if (!blob || blob.type !== tipe) throw Error(tipe);
@@ -221,9 +160,46 @@ async function webp(p: Proyek, semua: HTMLCanvasElement[]) {
   return blok("RIFF", gabung(strToU8("WEBP"), ...daftar));
 }
 export async function ekspor(p: Proyek, f: number, format: string) {
-  const { w, h, nama } = p;
-  const kirim = (data: Uint8Array, ext = format) =>
-    unduh(nama + "." + ext, data);
+  const ext =
+    format === "sheet"
+      ? "png"
+      : ["godot", "unity", "unreal", "aseprite-json", "rig", "map"].includes(
+            format,
+          )
+        ? "zip"
+        : format;
+  return unduh(p.nama + "." + ext, await enkode(p, f, format));
+}
+export async function enkode(
+  p: Proyek,
+  f: number,
+  format: string,
+): Promise<Uint8Array> {
+  const { w, h } = p;
+  const kirim = (data: Uint8Array, _ext?: string) => data;
+  if (format === "pxp") return tulisPxp(p);
+  if (format === "pcraft") return strToU8(serial(p));
+  if (
+    format === "unity" ||
+    format === "godot" ||
+    format === "unreal" ||
+    format === "aseprite-json"
+  )
+    return zipSync(await (await import("./mesin")).paketMesin(p, format));
+  if (format === "rig") return paketRig(p);
+  if (format === "map") {
+    const data = p.lapis
+      .map((l) => bacaPeta(p, l.id))
+      .filter((v) => v !== undefined);
+    if (!data.length) throw Error("Belum ada peta / No map");
+
+    if (data.length === 1) return paketPeta(data[0]);
+    const semua: Record<string, Uint8Array> = {};
+    for (const [i, peta] of data.entries())
+      for (const [file, b] of Object.entries(unzipSync(await paketPeta(peta))))
+        semua["peta-" + (i + 1) + "/" + file] = b;
+    return zipSync(semua);
+  }
   if (format === "json") return kirim(strToU8(serial(p)));
   if (format === "png") return kirim(await biner(gambar(p, f)));
   if (format === "svg") {
@@ -300,5 +276,5 @@ export async function ekspor(p: Proyek, f: number, format: string) {
   };
   for (const [i, c] of semua.entries())
     paket["png/" + String(i).padStart(4, "0") + ".png"] = await biner(c);
-  return kirim(zipSync(paket), "zip");
+  return kirim(zipSync(paket, { mtime: new Date(2000, 0, 1) }), "zip");
 }

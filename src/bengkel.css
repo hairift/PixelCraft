@@ -1,0 +1,210 @@
+.pc-bengkel {
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  margin: auto;
+  padding: 0;
+  width: min(1180px, 96vw);
+  height: min(830px, 95vh);
+  max-height: 95vh;
+  max-width: 96vw;
+  border-radius: 12px;
+  box-shadow: 0 24px 80px #0005;
+  font-size: 13px;
+}
+.pc-bengkel[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.pc-bengkel::backdrop {
+  background: #0008;
+}
+.pc-bengkel header,
+.pc-bengkel footer,
+.bkl-baris,
+.pc-bengkel nav,
+.pc-bengkel label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.pc-bengkel header,
+.pc-bengkel footer {
+  padding: 11px 15px;
+  border-block: 1px solid var(--line);
+}
+.pc-bengkel header {
+  border-top: 0;
+}
+.pc-bengkel footer {
+  border-bottom: 0;
+}
+.pc-bengkel header > svg,
+.pc-bengkel strong {
+  color: var(--cerah);
+}
+.pc-bengkel header > b {
+  font-size: 15px;
+  margin-right: 14px;
+}
+.pc-bengkel .bkl-isi {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(34vw, 339px);
+  min-height: 0;
+}
+.pc-bengkel .bkl-kanan {
+  border-left: 1px solid var(--line);
+  padding: 16px;
+  overflow: auto;
+}
+.pc-bengkel .bkl-kiri {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  background: var(--bg);
+}
+.pc-bengkel .bkl-kiri > nav {
+  padding: 8px 12px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+.pc-bengkel .bkl-kiri > nav:last-child {
+  border-block: 1px solid var(--line) 0;
+}
+.pc-bengkel .bkl-panggung {
+  overflow: auto;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  background-image: radial-gradient(var(--line) 1px, transparent 1px);
+  background-size: 16px 16px;
+  padding: 12px;
+}
+.pc-bengkel canvas {
+  image-rendering: pixelated;
+  background: repeating-conic-gradient(#a3b1c333 0 25%, #bec9d433 0 50%) 0/18px
+    18px;
+}
+.pc-bengkel .bkl-panggung > canvas {
+  margin: auto;
+  flex-shrink: 0;
+  touch-action: none;
+  cursor: crosshair;
+  box-shadow: 0 0 0 1px var(--line);
+}
+.pc-bengkel button,
+.pc-bengkel input:not([type="checkbox"]),
+.pc-bengkel select {
+  min-height: 30px;
+  padding: 5px 8px;
+  max-width: 100%;
+  min-width: 0;
+}
+.pc-bengkel button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: center;
+  border: 1px solid var(--line);
+}
+.pc-bengkel button:is(:hover, [aria-pressed="true"]) {
+  border-color: var(--cerah);
+  background: var(--hover);
+}
+.pc-bengkel button[aria-pressed="true"] {
+  color: var(--cerah);
+  box-shadow: inset 0 0 0 1px var(--cerah);
+}
+.pc-bengkel button.bkl-utama {
+  color: white;
+  background: var(--accent);
+  border-color: transparent;
+  padding-inline: 14px;
+}
+.pc-bengkel button.bkl-utama:hover {
+  filter: brightness(1.12);
+}
+.pc-bengkel button svg {
+  width: 16px;
+  height: 16px;
+}
+.pc-bengkel .bkl-spasi {
+  flex: 1;
+}
+.pc-bengkel input[type="number"] {
+  width: 66px;
+}
+.pc-bengkel input:not([type="checkbox"], [type="color"], [type="number"]),
+.pc-bengkel select {
+  flex: 1;
+}
+.pc-bengkel label {
+  line-height: 1.4;
+}
+.pc-bengkel small,
+.pc-bengkel p,
+.pc-bengkel footer span {
+  color: var(--muted);
+  line-height: 1.55;
+}
+.pc-bengkel header small {
+  margin-left: auto;
+}
+.pc-bengkel footer span {
+  max-width: 50%;
+  overflow-wrap: anywhere;
+}
+.pc-bengkel .bkl-kanan > * + * {
+  margin-top: 12px;
+}
+.pc-bengkel hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+.pc-bengkel h3 {
+  font-size: 13px;
+  line-height: 1.45;
+  margin-bottom: 0;
+}
+.pc-bengkel .bkl-daftar {
+  display: grid;
+  gap: 4px;
+  max-height: 190px;
+  overflow: auto;
+  padding: 4px 1px;
+}
+.pc-bengkel .bkl-daftar button {
+  justify-content: flex-start;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.pc-bengkel .bkl-ubin {
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  max-height: 235px;
+}
+.pc-bengkel .bkl-ubin button {
+  padding: 3px;
+  justify-content: center;
+}
+.pc-bengkel .bkl-ubin canvas {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+}
+.pc-bengkel footer span[role="alert"] {
+  color: var(--cerah);
+}
+@media (max-width: 780px) {
+  .pc-bengkel .bkl-isi {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr 1fr;
+  }
+  .pc-bengkel footer span {
+    max-width: 100%;
+  }
+  .pc-bengkel .bkl-kanan {
+    border-top: 1px solid var(--line);
+  }
+}

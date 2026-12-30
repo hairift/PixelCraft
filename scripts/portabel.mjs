@@ -33,7 +33,7 @@ const html = readFileSync("index.html", "utf8")
   )
   .replaceAll("/logo.png", logo);
 mkdirSync("paket", { recursive: true });
-const file = "paket/PixelCraft-0.1.0.html";
+const file = "paket/PixelCraft-0.2.0.html";
 writeFileSync(file, html);
 const browser = await chromium.launch({ timeout: 900000 });
 try {

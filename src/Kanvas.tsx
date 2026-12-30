@@ -48,6 +48,7 @@ import {
 } from "lucide-react";
 import type { Studio } from "./model";
 import { gambar } from "./inti";
+import { paletAktif, paletAsal } from "./palet";
 import {
   bacaPiksel,
   banjir,
@@ -215,6 +216,22 @@ export function Kanvas({
   );
   const tampil = useMemo(() => gambar(p, f), [p, f]);
   const piksel = useMemo(() => bacaPiksel(tampil), [tampil]);
+  const [ambilTampilan, aturSampel] = useState(false);
+  const asli = useMemo(
+    () => (p.meta?.varianAktif ? bacaPiksel(gambar(paletAsal(p), f)) : piksel),
+    [p, f, piksel],
+  );
+  const sampel = useMemo(
+    () =>
+      gabung
+        ? ambilTampilan
+          ? piksel
+          : asli
+        : ambilTampilan
+          ? sel.map(paletAktif(p))
+          : sel,
+    [gabung, ambilTampilan, piksel, asli, p, sel],
+  );
   const daerah = aksi.current?.area ?? area;
   const kunci = lapis.kunci || !lapis.terlihat;
   const paskan = () => {
@@ -649,7 +666,7 @@ export function Kanvas({
     const i = nomor(a.x, a.y, w, h);
     if (i < 0 && mode !== "tangan") return;
     if (mode === "pipet") {
-      const s = (gabung ? piksel : sel)[i];
+      const s = sampel[i];
       if (s) (e.button === 2 ? setKedua : setWarna)(s);
       return;
     }
@@ -670,7 +687,7 @@ export function Kanvas({
       awal: a,
       akhir: a,
       isi: sel.slice(),
-      sumber: gabung ? piksel : sel,
+      sumber: gabung ? asli : sel,
       warna: e.button === 2 ? kedua : warna,
       jalur: [],
       layar: { x: e.clientX, y: e.clientY },
@@ -923,6 +940,13 @@ export function Kanvas({
         )}
         {alat === "pipet" &&
           centang(t("Semua lapisan", "All layers"), gabung, setGabung)}
+        {alat === "pipet" &&
+          !!p.meta?.varianAktif &&
+          centang(
+            t("Warna tampilan", "Display color"),
+            ambilTampilan,
+            aturSampel,
+          )}
         {alat === "pindah" && (
           <span>Shift + {t("seret untuk menyalin", "drag to copy")}</span>
         )}
@@ -1175,7 +1199,7 @@ export function Kanvas({
                   key={i}
                   style={{
                     background:
-                      (gabung ? piksel : sel)[
+                      sampel[
                         nomor(
                           pos.x + (i % 7) - 3,
                           pos.y + Math.floor(i / 7) - 3,
@@ -1186,7 +1210,7 @@ export function Kanvas({
                   }}
                 />
               ))}
-              <span>{(gabung ? piksel : sel)[pos.y * w + pos.x] || "—"}</span>
+              <span>{sampel[pos.y * w + pos.x] || "—"}</span>
             </div>
           )}
         </div>

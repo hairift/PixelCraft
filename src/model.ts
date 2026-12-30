@@ -1,4 +1,5 @@
 export type Lapis = {
+  id?: string;
   nama: string;
   terlihat: boolean;
   kunci: boolean;
@@ -17,7 +18,13 @@ export type Proyek = {
   lapis: Lapis[];
   durasi: number[];
   palet: string[];
-  tag?: { nama: string; mulai: number; akhir: number; arah: string }[];
+  tag?: {
+    nama: string;
+    mulai: number;
+    akhir: number;
+    arah: string;
+    ulang?: boolean;
+  }[];
   meta?: Record<string, unknown>;
 };
 export type Studio = {

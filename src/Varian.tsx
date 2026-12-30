@@ -3,22 +3,7 @@ import type { Proyek, Studio } from "./model";
 import { kanvas } from "./inti";
 import { biner, unduh } from "./berkas";
 
-type Varian = { nama: string; warna: string[] };
-
-function bacaVarian(p: Proyek): Varian[] {
-  const isi = p.meta?.varianPalet;
-  if (!Array.isArray(isi)) return [];
-  return isi.filter(
-    (v) =>
-      typeof v?.nama === "string" &&
-      Array.isArray(v.warna) &&
-      v.warna.every(
-        (c: unknown) =>
-          typeof c === "string" && /^#[a-f\d]{6}([a-f\d]{2})?$/i.test(c),
-      ),
-  );
-}
-
+import { bacaVarian, type Varian } from "./palet";
 // Pemetaan satu kali per sel mencegah warna bertukar dua kali pada sel tertaut.
 function petakan(q: Proyek, warna: string[]) {
   const tabel = new Map(q.palet.map((c, i) => [c.toLowerCase(), warna[i]]));
@@ -43,7 +28,13 @@ export function DaftarVarian({ p, t, ubah }: Pick<Studio, "p" | "t" | "ubah">) {
   const daftar = bacaVarian(p);
   const simpan = (nilai: Varian[]) =>
     ubah((q) => {
-      q.meta = { ...q.meta, varianPalet: nilai };
+      q.meta = {
+        ...q.meta,
+        varianPalet: nilai,
+        varianAktif: nilai.some((v) => v.nama === q.meta?.varianAktif)
+          ? q.meta?.varianAktif
+          : undefined,
+      };
     });
   const ekspor = async () => {
     const palet = [
@@ -66,6 +57,27 @@ export function DaftarVarian({ p, t, ubah }: Pick<Studio, "p" | "t" | "ubah">) {
   };
   return (
     <>
+      <label>
+        {t("Tampilan langsung", "Live skin")}
+        <select
+          value={String(p.meta?.varianAktif ?? "")}
+          onChange={(e) => {
+            const varianAktif = e.target.value;
+            ubah((q) => (q.meta = { ...q.meta, varianAktif }));
+          }}
+        >
+          <option value="">{t("Asli", "Source")}</option>
+          {daftar.map((v) => (
+            <option
+              key={v.nama}
+              disabled={v.warna.length !== p.palet.length}
+              value={v.nama}
+            >
+              {v.nama}
+            </option>
+          ))}
+        </select>
+      </label>
       <small>
         {t(
           "Pilih kotak untuk mengubah warna. Pemetaan mengikuti urutan palet dan melewati lapisan terkunci.",
@@ -96,18 +108,26 @@ export function DaftarVarian({ p, t, ubah }: Pick<Studio, "p" | "t" | "ubah">) {
         <button
           disabled={!nama.trim()}
           onClick={() => {
-            simpan([...daftar, { nama: nama.trim(), warna }]);
+            simpan([
+              ...daftar.filter((v) => v.nama !== nama.trim()),
+              { nama: nama.trim(), warna },
+            ]);
             namai("");
           }}
         >
-          {t("Simpan", "Save")}
+          {daftar.some((v) => v.nama === nama.trim())
+            ? t("Perbarui", "Update")
+            : t("Simpan", "Save")}
         </button>
       </label>
       {daftar.map((v, i) => (
         <label key={i}>
           <button
             disabled={v.warna.length !== p.palet.length}
-            onClick={() => pilih(v.warna)}
+            onClick={() => {
+              pilih(v.warna);
+              namai(v.nama);
+            }}
           >
             {v.nama} ({v.warna.length})
           </button>
@@ -116,7 +136,14 @@ export function DaftarVarian({ p, t, ubah }: Pick<Studio, "p" | "t" | "ubah">) {
           </button>
         </label>
       ))}
-      <button onClick={() => ubah((q) => petakan(q, warna))}>
+      <button
+        onClick={() =>
+          ubah((q) => {
+            petakan(q, warna);
+            if (q.meta) delete q.meta.varianAktif;
+          })
+        }
+      >
         {t("Petakan ulang semua bingkai", "Remap all frames")}
       </button>
       <small>

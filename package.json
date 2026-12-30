@@ -1,7 +1,7 @@
 {
   "name": "pixelcraft",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": "Muhammad Arif Triyana",
   "license": "UNLICENSED",
   "type": "module",
@@ -9,7 +9,7 @@
     "dev": "vite --port 1420 --strictPort",
     "build": "tsc --noEmit && vite build",
     "tauri": "tauri",
-    "test": "node --experimental-strip-types --test tests/*.mjs",
+    "test": "node --experimental-strip-types --test --test-concurrency=1 tests/*.mjs",
     "cli": "node scripts/cli.mjs"
   },
   "dependencies": {

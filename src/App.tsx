@@ -23,6 +23,12 @@ import { baru, contoh, gambar } from "./inti";
 import { buka, ekspor, simpan } from "./berkas";
 import { Kanvas } from "./Kanvas";
 import { Inspektur, Linimasa } from "./Panel";
+import { Material } from "./Material";
+import { Otomasi } from "./Otomasi";
+import { Peta } from "./Peta";
+import { Rig } from "./Rig";
+import { Sinkron } from "./Sinkron";
+import { sinkronkan } from "./sinkronisasi";
 import { Lanjutan } from "./Lanjutan";
 import type { Proyek, Studio } from "./model";
 import { catat, daftar, hapusDraf, type Draf } from "./draf";
@@ -401,7 +407,12 @@ export default function App() {
     {
       nama: t("Simpan proyek", "Save project"),
       tombol: "Ctrl S",
-      jalankan: () => void proses(() => simpan(p)),
+      jalankan: () =>
+        void proses(async () => {
+          await simpan(p);
+          await sinkronkan(p, id, true);
+          setPesan(t("Proyek tersimpan", "Project saved"));
+        }),
     },
     {
       nama: t("Ekspor", "Export"),
@@ -420,6 +431,16 @@ export default function App() {
       jalankan: () => setDialog("awal"),
     },
   ];
+  const [alat, bukaAlat] = useState("");
+  const [makro, pilihMakro] = useState("");
+  const tutup = () => {
+    bukaAlat("");
+    pilihMakro("");
+  };
+  const panelAlat = { ...studio, tutup };
+  const sinkron = async (q: Proyek) => {
+    await sinkronkan(q, id, false);
+  };
   const edit: Aksi[] = [
     {
       nama: t("Urungkan", "Undo"),
@@ -441,6 +462,33 @@ export default function App() {
     {
       nama: t("Alat lanjutan", "Advanced tools"),
       jalankan: () => window.dispatchEvent(new Event("lanjutan")),
+    },
+    {
+      nama: t("Material dan cahaya", "Materials and lights"),
+      jalankan: () => bukaAlat("material"),
+    },
+    { nama: t("Peta ubin", "Tilemap"), jalankan: () => bukaAlat("peta") },
+    {
+      nama: t("Rig dan penanda", "Rig and markers"),
+      jalankan: () => bukaAlat("rig"),
+    },
+    {
+      nama: t("Makro dan agen", "Macros and agent"),
+      tombol: "Ctrl Shift M",
+      jalankan: () => bukaAlat("otomasi"),
+    },
+    {
+      nama: t("Profil sinkronisasi", "Sync profiles"),
+      jalankan: () => bukaAlat("sinkron"),
+    },
+    {
+      nama: t("Sinkronkan sekarang", "Sync now"),
+      tombol: "Ctrl Shift E",
+      jalankan: () =>
+        void proses(async () => {
+          await sinkron(p);
+          setPesan(t("Sinkronisasi selesai", "Sync complete"));
+        }),
     },
   ];
   const lihat: Aksi[] = [
@@ -498,9 +546,27 @@ export default function App() {
     localStorage.setItem("pc-pintasan", JSON.stringify(nilai));
     setRekam("");
   }
-  const perintah = [...file, ...edit, ...lihat, ...bahasaPilih].filter((a) =>
-    a.nama.toLowerCase().includes(cari.toLowerCase()),
-  );
+  const pustaka = Array.isArray(p.meta?.aksi)
+    ? p.meta.aksi
+        .filter((a) => typeof a?.nama === "string")
+        .map(
+          (a) =>
+            ({
+              nama: "⚡ " + a.nama,
+              jalankan: () => {
+                pilihMakro(a.nama);
+                bukaAlat("otomasi");
+              },
+            }) as Aksi,
+        )
+    : [];
+  const perintah = [
+    ...file,
+    ...edit,
+    ...lihat,
+    ...bahasaPilih,
+    ...pustaka,
+  ].filter((a) => a.nama.toLowerCase().includes(cari.toLowerCase()));
   useEffect(() => {
     const tekan = (e: KeyboardEvent) => {
       if (
@@ -578,7 +644,7 @@ export default function App() {
     >
       <input
         type="file"
-        accept=".pcraft,.ase,.aseprite,.gif,.png,.webp,.jpg,.jpeg,.psd,.json"
+        accept=".pxp,.pcraft,.ase,.aseprite,.gif,.png,.webp,.jpg,.jpeg,.psd,.json"
         hidden
         ref={berkas}
         onChange={(e) => {
@@ -717,6 +783,13 @@ export default function App() {
         <Linimasa key={id} {...studio} />
       </div>
       <Lanjutan {...studio} />
+      {alat === "material" && <Material {...panelAlat} />}
+      {alat === "peta" && <Peta {...panelAlat} />}
+      {alat === "rig" && <Rig {...panelAlat} />}
+      {alat === "otomasi" && (
+        <Otomasi {...panelAlat} awal={makro} sinkron={sinkron} />
+      )}
+      {alat === "sinkron" && <Sinkron {...panelAlat} id={id} />}
       <dialog
         ref={kotak}
         className="pc-dialog"
@@ -897,9 +970,22 @@ export default function App() {
                   "zip",
                   "svg",
                   "json",
+                  "pxp",
+                  "godot",
+                  "unity",
+                  "unreal",
+                  "aseprite-json",
+                  "rig",
+                  "map",
                 ].map((format) => ({
                   nama:
-                    format === "sheet" ? "Sprite sheet" : format.toUpperCase(),
+                    format === "sheet"
+                      ? "Sprite sheet"
+                      : format === "unreal"
+                        ? "Unreal Paper2D"
+                        : format === "aseprite-json"
+                          ? "Aseprite JSON"
+                          : format.toUpperCase(),
                   jalankan: () => void proses(() => ekspor(p, f, format)),
                 }))}
               />

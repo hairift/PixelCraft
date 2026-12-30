@@ -39,6 +39,8 @@ import {
 import type { Studio, Proyek, Lapis } from "./model";
 import { gambar, piksel } from "./inti";
 import { DaftarVarian } from "./Varian";
+import { paletAktif, paletAsal } from "./palet";
+import { bacaAudio, imporAudio, waktuAudio } from "./audio";
 import "./panel.css";
 
 type TombolProps = {
@@ -173,6 +175,7 @@ const preset = {
   "Pocket 4": "122c31 347460 91bd53 dfff89",
 };
 function Palet({ p, t, ubah, warna, setWarna, kedua, setKedua }: Studio) {
+  const tampilan = paletAktif(p);
   const [mode, pilih] = useState("palet");
   const [riwayat, ingat] = useState<string[]>([]);
   const [sudut, geser] = useState(0);
@@ -208,7 +211,10 @@ function Palet({ p, t, ubah, warna, setWarna, kedua, setKedua }: Studio) {
     setWarna(pita ? dariHSV(x, s, v) : dariHSV(h, x, 1 - y));
   };
   const opsi: Record<string, string> = {
-    palet: t("Palet proyek", "Project palette"),
+    palet:
+      typeof p.meta?.varianAktif === "string" && p.meta.varianAktif
+        ? p.meta.varianAktif
+        : t("Palet proyek", "Project palette"),
     favorit: t("Favorit", "Favorites"),
     riwayat: t("Terakhir", "Recent"),
     campur: t("Dua warna", "Blend"),
@@ -370,7 +376,7 @@ function Palet({ p, t, ubah, warna, setWarna, kedua, setKedua }: Studio) {
               t("Klik kanan untuk warna kedua", "Right-click for secondary")
             }
             aria-pressed={warna.toLowerCase() === c.toLowerCase()}
-            style={{ background: c }}
+            style={{ background: mode === "palet" ? tampilan(c) : c }}
             onClick={() => setWarna(c)}
             onContextMenu={(e) => {
               e.preventDefault();
@@ -463,7 +469,7 @@ function ratakan(q: Proyek, l: number) {
   const bawah = q.lapis[l - 1];
   bawah.sel = q.durasi.map((_, f) => {
     const c = gambar(
-      { ...q, lapis: q.lapis.slice(l - 1, l + 1) },
+      { ...paletAsal(q), lapis: q.lapis.slice(l - 1, l + 1) },
       f,
     ).getContext("2d")!;
     return piksel(c.getImageData(0, 0, q.w, q.h).data);
@@ -485,7 +491,12 @@ export function Inspektur(studio: Studio) {
   function tambah(salin: boolean) {
     ubah((q) => {
       const baru: Lapis = salin
-        ? { ...structuredClone(aktif), nama: aktif.nama + " +", kunci: false }
+        ? {
+            ...structuredClone(aktif),
+            id: crypto.randomUUID(),
+            nama: aktif.nama + " +",
+            kunci: false,
+          }
         : {
             nama: t("Lapisan ", "Layer ") + (p.lapis.length + 1),
             terlihat: true,
@@ -719,13 +730,18 @@ export function Inspektur(studio: Studio) {
 }
 
 // Perbarui tag bersama susunan bingkai. Indeks awal dan akhir inklusif.
+import { geserMaterial } from "./cahaya";
 function sisip(q: Proyek, f: number, jenis: string, durasi: number) {
+  geserMaterial(q, f, jenis === "baru" ? "baru" : "salin");
   if (q.meta) {
     for (let i = q.durasi.length - 1; i > f; i--) {
       q.meta["tanda" + (i + 1)] = q.meta["tanda" + i];
+      q.meta["urutan" + (i + 1)] = q.meta["urutan" + i];
     }
     q.meta["tanda" + (f + 1)] =
       jenis === "baru" ? [] : structuredClone(q.meta["tanda" + f]);
+    q.meta["urutan" + (f + 1)] =
+      jenis === "baru" ? undefined : structuredClone(q.meta["urutan" + f]);
   }
   q.durasi.splice(f + 1, 0, durasi);
   for (const a of q.lapis) {
@@ -742,11 +758,14 @@ function sisip(q: Proyek, f: number, jenis: string, durasi: number) {
   }
 }
 function hapus(q: Proyek, f: number) {
+  geserMaterial(q, f, "hapus");
   if (q.meta) {
     for (let i = f; i < q.durasi.length - 1; i++) {
       q.meta["tanda" + i] = q.meta["tanda" + (i + 1)];
+      q.meta["urutan" + i] = q.meta["urutan" + (i + 1)];
     }
     delete q.meta["tanda" + (q.durasi.length - 1)];
+    delete q.meta["urutan" + (q.durasi.length - 1)];
   }
   q.durasi.splice(f, 1);
   for (const a of q.lapis) a.sel.splice(f, 1);
@@ -778,7 +797,9 @@ export function Linimasa({
   const [arah, aturArah] = useState("maju");
   const [ulang, aturUlang] = useState(true);
   const [judul, nama] = useState("");
-  const [musik, audio] = useState<File>();
+  const musik = bacaAudio(p.meta?.audio);
+  const [pesanAudio, beriPesanAudio] = useState("");
+  const [memuat, aturMemuat] = useState(false);
   const suara = useRef<HTMLAudioElement>(null);
   const wadah = useRef<HTMLDivElement>(null);
   const mundur = useRef(false);
@@ -817,27 +838,46 @@ export function Linimasa({
     }
   }
   useEffect(() => {
-    if (!musik) return;
-    const url = URL.createObjectURL(musik);
-    suara.current!.src = url;
-    return () => URL.revokeObjectURL(url);
-  }, [musik]);
-  useEffect(() => {
-    const aktif = wadah.current?.querySelector(".insp-sekarang");
-    aktif?.scrollIntoView({ block: "nearest", inline: "nearest" });
     const trek = suara.current!;
-    if (!putar) {
+    if (!musik) {
       trek.pause();
       return;
     }
-    if (musik) {
-      const detik = p.durasi.slice(0, f).reduce((a, b) => a + b, 0) / 1000;
-      if (Math.abs(trek.currentTime - detik) > 0.08 || f === mulai)
-        trek.currentTime = detik;
-      trek.playbackRate = cepat;
-      if (trek.paused && (!trek.duration || detik < trek.duration))
-        void trek.play().catch(() => {});
+    const waktu = waktuAudio(p.durasi, f, musik.offset);
+    trek.volume = musik.volume;
+    trek.playbackRate = cepat;
+    if (!putar || waktu < 0 || waktu >= trek.duration) trek.pause();
+    if (!putar || Math.abs(trek.currentTime - waktu) > 0.06 || f === mulai)
+      trek.currentTime = Math.max(0, waktu);
+    function main() {
+      if (trek.paused)
+        void trek.play().catch((e) => {
+          if (e.name !== "AbortError") beriPesanAudio(e.message);
+        });
     }
+    if (!putar || waktu >= trek.duration) return;
+    if (waktu >= 0) {
+      main();
+      return;
+    }
+    if (-waktu * 1000 < p.durasi[f]) {
+      const id = setTimeout(main, (-waktu * 1000) / cepat);
+      return () => clearTimeout(id);
+    }
+  }, [
+    musik?.data,
+    musik?.offset,
+    musik?.volume,
+    p.durasi,
+    putar,
+    f,
+    cepat,
+    mulai,
+  ]);
+  useEffect(() => {
+    const aktif = wadah.current?.querySelector(".insp-sekarang");
+    aktif?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    if (!putar) return;
     const id = setTimeout(() => {
       if (akhir === mulai) {
         setPutar(false);
@@ -868,7 +908,6 @@ export function Linimasa({
     cepat,
     arah,
     ulang,
-    musik,
     setF,
     setPutar,
     matriks,
@@ -901,7 +940,7 @@ export function Linimasa({
   };
   return (
     <section className="insp-panel insp-lini">
-      <audio ref={suara} />
+      <audio ref={suara} src={musik?.data} preload="auto" />
       <div className="insp-baris insp-kontrol">
         <Aksi
           nama={t("Ganti tampilan", "Toggle layout")}
@@ -1132,6 +1171,7 @@ export function Linimasa({
                 ubah((q) => {
                   (q.tag ??= []).push({
                     nama: judul.trim(),
+                    ulang,
                     mulai,
                     akhir,
                     arah,
@@ -1148,6 +1188,7 @@ export function Linimasa({
               <button
                 onClick={() => {
                   aturArah(a.arah);
+                  aturUlang(a.ulang ?? true);
                   pilih([a.mulai, a.akhir, 0, p.lapis.length - 1]);
                   setF(a.arah === "balik" ? a.akhir : a.mulai);
                   mundur.current = false;
@@ -1183,22 +1224,104 @@ export function Linimasa({
         <Kotak judul={t("Audio dan sel", "Audio and cels")} tutup={tutup}>
           <label>
             <Music size={16} />
-            {t("Audio sementara", "Session audio")}
+            {t("Audio proyek", "Project audio")}
             <input
               type="file"
-              accept="audio/*"
-              onChange={(e) => audio(e.target.files?.[0])}
+              accept="audio/*,.wav,.ogg,.mp3,.flac,.m4a,.aac,.opus,.aiff,.webm"
+              disabled={memuat}
+              onChange={async (e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                e.target.value = "";
+                setPutar(false);
+                aturMemuat(true);
+                beriPesanAudio("");
+                try {
+                  const data = await imporAudio(file);
+                  ubah((q) => (q.meta = { ...q.meta, audio: data }));
+                } catch (err) {
+                  beriPesanAudio(
+                    t(
+                      "Audio tidak didukung atau terlalu besar. ",
+                      "Unsupported audio or file too large. ",
+                    ) + String(err),
+                  );
+                } finally {
+                  aturMemuat(false);
+                }
+              }}
             />
           </label>
+          <small>
+            {memuat
+              ? t("Membaca…", "Loading…")
+              : t(
+                  "Tersimpan di proyek · maks. 32 MiB",
+                  "Embedded in project · max. 32 MiB",
+                )}
+          </small>
+          {pesanAudio && <output>{pesanAudio}</output>}
           {musik && (
-            <button
-              onClick={() => {
-                suara.current?.pause();
-                audio(undefined);
-              }}
-            >
-              {t("Lepas", "Remove")} {musik.name}
-            </button>
+            <>
+              <label>
+                {t("Mulai (ms)", "Offset (ms)")}
+                <input
+                  type="number"
+                  key={musik.offset}
+                  defaultValue={musik.offset}
+                  onBlur={(e) => {
+                    const offset = Number(e.target.value);
+                    if (Number.isFinite(offset) && offset !== musik.offset)
+                      ubah(
+                        (q) =>
+                          (q.meta = { ...q.meta, audio: { ...musik, offset } }),
+                      );
+                  }}
+                />
+              </label>
+              <label>
+                Volume
+                <input
+                  type="range"
+                  min={0}
+                  max={1}
+                  step=".05"
+                  value={musik.volume}
+                  onChange={(e) => {
+                    const volume = +e.target.value;
+                    ubah(
+                      (q) =>
+                        (q.meta = { ...q.meta, audio: { ...musik, volume } }),
+                    );
+                  }}
+                />
+              </label>
+              <label>
+                {t("Bingkai", "Frame")} {f + 1}
+                <input
+                  type="range"
+                  min={0}
+                  max={banyak - 1}
+                  value={f}
+                  onChange={(e) => ke(+e.target.value)}
+                />
+              </label>
+              <button onClick={() => setPutar(!putar)}>
+                {putar
+                  ? t("Jeda", "Pause")
+                  : t("Dengar animasi", "Play animation")}
+              </button>
+              <button
+                onClick={() => {
+                  suara.current?.pause();
+                  ubah((q) => {
+                    if (q.meta) delete q.meta.audio;
+                  });
+                }}
+              >
+                {t("Lepas", "Remove")} {musik.nama}
+              </button>
+            </>
           )}
           <button
             onClick={() => {

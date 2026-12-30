@@ -28,9 +28,15 @@ Koordinat berawal di kiri atas. Indeks piksel adalah y × lebar + x. Nilai koson
 |---|---|
 | App, draf | Tab, tema, bahasa, bantuan, riwayat dan pemulihan |
 | Kanvas, piksel | Penunjuk, kisi, alat gambar, area pilihan |
-| Panel, Varian | Lapisan, waktu, audio sesi dan palet |
+| Panel, Varian | Lapisan, waktu, audio tertanam dan palet |
 | inti, model | Struktur, komposit dan contoh |
 | Lanjutan, gerak, lab | Peta material, analisis, pergeseran dan metadata |
+| Material, cahaya, petaMaterial, geometri | Kanal per bingkai, lampu titik dan arah, pemetaan UV dan GLB |
+| Peta, dataPeta, arsipPeta | Kumpulan ubin, bit tetangga, transformasi, TMX, LDtk dan Godot |
+| Rig, dataRig, arsipRig | Titik acuan, kontak kaki, lintasan, slot dan atlas kostum |
+| Otomasi, aksi | Pemeriksaan JSON, salinan draf, tinjauan dan penerapan sebagai satu langkah riwayat |
+| Sinkron, sinkronisasi, mesin | Profil, izin folder per tab, sidik isi, paket dan pemutar mesin |
+| ase, pxp | Pembaca biner, dekompresi dan pemetaan ke model PCraft |
 | berkas | Pembacaan format, konversi, atlas dan ZIP |
 | src-tauri/src/main.rs | Dialog, izin jalur dan penggantian proyek melalui berkas sementara |
 

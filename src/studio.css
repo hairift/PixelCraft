@@ -224,6 +224,8 @@ body {
   color: var(--muted);
 }
 .pc-menu .pc-daftar {
+  max-height: calc(100vh - 90px);
+  overflow-y: auto;
   position: absolute;
   top: calc(100% + 5px);
   left: 0;
