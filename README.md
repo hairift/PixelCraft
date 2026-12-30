@@ -23,7 +23,7 @@ Buka contoh Nami, pilih lapisan **Gelembung**, lalu gambar titik cahaya di dekat
 <tr><td width="32%" align="center"><img src="docs/nami.gif" width="224" alt="Animasi Nami delapan bingkai"><br>Hasil ekspor GIF</td><td><img src="docs/tema.png" alt="Tema terang Buih"></td></tr>
 </table>
 
-[Demo APNG](docs/nami.apng) · [Demo WebP](docs/nami.webp) · [Jendela ringkas](docs/ringkas.png)
+[Video studio dan efek tinta](docs/demo.mp4) · [Demo APNG](docs/nami.apng) · [Demo WebP](docs/nami.webp) · [Jendela ringkas](docs/ringkas.png)
 
 ## Ruang kerja
 
